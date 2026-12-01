@@ -1,7 +1,39 @@
 #include <cmath>
+#include <vector>//adica un array resizable dinamic de obiecte de acelasi tip
 #include "Camera.hpp"
 
+//coord pt delimitarea obstacolelor mobilierului din camera
+struct CollisonBox {
+	float minX;
+	float maxX;
+	float minZ;
+	float maxZ;
+};
+
+//limits of obstacles in the room
+const std::vector<CollisonBox> obstacles = {
+    {-4.20f, -1.61f, -18.15f, -11.83f},
+    {-9.92f, -7.80f, -17.59f, -12.40f},
+    {-9.91f, -4.10f, -7.12f, -5.02f},
+    {-4.14f,  1.66f, -7.28f, -5.18f},
+    { 1.88f,  4.41f, -6.74f, -5.02f}
+};
+
+bool checkFurnitureCollision(const glm::vec3& pos)
+{
+    const float playerRadius = 0.35f;
+
+    for (const auto& obj : obstacles)//limitele obiectului taken into account cu radiusul playerului
+        if (pos.x > obj.minX - playerRadius && pos.x < obj.maxX + playerRadius &&
+            pos.z > obj.minZ - playerRadius && pos.z < obj.maxZ + playerRadius)
+            return true; //adica suntem in interiorul obiectului
+
+    return false;
+}
+
+
 namespace gps {
+
 
     //Camera constructor
     Camera::Camera(glm::vec3 cameraPosition, glm::vec3 cameraTarget, glm::vec3 cameraUp) {
@@ -21,6 +53,7 @@ namespace gps {
 
     //update the camera internal parameters following a camera move event
     void Camera::move(MOVE_DIRECTION direction, float speed) {
+       
         glm::vec3 front = glm::normalize(cameraTarget - cameraPosition);
         //cameraTarget = pct din spatiul 3D spre care priveste camera playerului
         //cameraTarget =unde se uita playerul
@@ -32,6 +65,7 @@ namespace gps {
         );
 
         glm::vec3 movement(0.0f);
+        glm::vec3 previousPosition = cameraPosition;
 
         if (direction == MOVE_FORWARD) {
             movement = front * speed;
@@ -53,6 +87,7 @@ namespace gps {
         cameraTarget += movement;
 
 
+		
         //implement the min distance between an obj and the camera of the player
         //limit the position of the camera within the rectangle of the room
         //the x coord of the player camera cannot go beyond the x of the room
@@ -90,6 +125,36 @@ namespace gps {
         //de aia facem corectia cu cameraTarget si aceasta linie de cod
         //READUCE TARGETUL DE VIEW LA POZITIA CAMEREI
         cameraTarget += cameraPosition - oldPosition;
+
+
+        //CORECTION OF CAMERA POS AND TARGET WITH OBJ WITHIN ROOM
+        //use sliding as well, adica daca exista o coliziune pe axa x
+        //pe asa z ar trebui sa ma pot deplasa in continuare
+        
+        //positionAfterWalls= poz inainte de corectia lovirii cu the mobilier
+        glm::vec3 positionAfterWalls = cameraPosition;
+        //verificam miscarea pe z, adica daca pe z ne lovin de u obiect
+        //ne vom deplasa doar pe x daca este posibil, de aia
+        //la z ne ducem la prev pos si pe x ne deplasam in continuare
+        //daca este permis
+        glm::vec3 testX = cameraPosition;
+        //linia de mai jos cu  testX.z ne asigura ca pe z nu va fi o 
+        //coliziune pt ca la x ii punem z ul vechi unde nu era coliziune
+        //deci daca din urm if avem o coliziune, ea este doar pe x
+        testX.z = previousPosition.z;
+
+        if (checkFurnitureCollision(testX)) {
+            cameraPosition.x = previousPosition.x;
+        }
+
+        //am terminat de verificat coliziune pe OX, acum vedem daca
+        //avem pe OZ ul poz camerei actuale, nu a celei prev
+        glm::vec3 testZ = cameraPosition;
+        if (checkFurnitureCollision(testZ)) {
+            cameraPosition.z = previousPosition.z;
+        }
+        //corectam targhetul ca mai sus
+        cameraTarget += cameraPosition - positionAfterWalls;
 
     }
 
