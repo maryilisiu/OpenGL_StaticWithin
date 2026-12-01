@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Static_Within_1/Static_Within_1.vcxproj" Id="fccc92cf-777f-435b-b504-f87d3fa961a6" />
+</Solution>

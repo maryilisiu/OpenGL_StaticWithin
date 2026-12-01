@@ -1,0 +1,39 @@
+OBJ: C:\Users\ilisi\Desktop\UTCN-CURSURI\AN3\GP\models\room\room.obj
+MTL: C:\Users\ilisi\Desktop\UTCN-CURSURI\AN3\GP\models\room\room.mtl
+Static mesh objects exported: 9
+Materials inspected: 21
+Base Color images saved: 18
+Material maps added: 19
+
+Images:
+  Image_0.001 -> Image_0.001.png
+  Image_1 -> Image_1.png
+  Image_3 -> Image_3.png
+  Image_2.001 -> Image_2.001.png
+  Image_1.001 -> Image_1.001.png
+  Image_0.003 -> Image_0.003.png
+  Image_3.002 -> Image_3.002.png
+  Image_3.004 -> Image_3.004.png
+  Image_0.006 -> Image_0.006.png
+  Image_3.005 -> Image_3.005.png
+  Image_0.007 -> Image_0.007.png
+  Image_0.008 -> Image_0.008.png
+  Image_0.009 -> Image_0.009.png
+  Image_0.010 -> Image_0.010.png
+  Image_3.006 -> Image_3.006.png
+  Image_6.002 -> Image_6.002.png
+  Image_9.001 -> Image_9.001.png
+  Image_12.001 -> Image_12.001.png
+
+Materials without direct image-to-Base-Color connections:
+  Glass
+  Glass.001
+
+Materials with Base Color image but no matching exported material name:
+
+Image errors:
+  None
+
+NOTE: Nodes using Mix/ColorRamp/procedural textures are not baked into PNG.
+NOTE: This handles Base Color only, not metallic/roughness/normal or transparency.
+NOTE: Verify multi-material models in OpenGL; the supplied Model3D.cpp uses the first material per shape.

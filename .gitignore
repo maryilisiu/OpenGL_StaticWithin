@@ -1,0 +1,42 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.sdf
+*.opensdf
+
+# Build directories
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+ipch/
+[Bb]uild/
+out/
+
+# Compilation files
+*.exe
+*.pdb
+*.ilk
+*.pch
+*.tlog
+*.idb
+*.iobj
+*.ipdb
+*.lastbuildstate
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
