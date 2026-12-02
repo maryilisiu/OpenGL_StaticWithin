@@ -6,27 +6,36 @@
 struct CollisonBox {
 	float minX;
 	float maxX;
+    float minY;
+    float maxY;
 	float minZ;
 	float maxZ;
 };
 
 //limits of obstacles in the room
+//order: {minX, maxX, minY, maxY, minZ, maxZ}
 const std::vector<CollisonBox> obstacles = {
-    {-4.20f, -1.61f, -18.15f, -11.83f},
-    {-9.92f, -7.80f, -17.59f, -12.40f},
-    {-9.91f, -4.10f, -7.12f, -5.02f},
-    {-4.14f,  1.66f, -7.28f, -5.18f},
-    { 1.88f,  4.41f, -6.74f, -5.02f}
+    {-9.92f, -7.80f, 0.67f, 7.32f, -17.59f, -12.40f},
+    {-9.91f, -4.10f, 0.67f, 7.32f, -7.12f, -5.02f},
+    {-4.14f,  1.66f, 0.67f, 7.32f, -7.28f, -5.18f},
+    { 1.88f,  4.41f, 0.48f, 7.56f, -6.74f, -5.02f},
+    {-4.20f, -1.61f, 0.54f, 2.82f, -18.15f, -11.83f}
 };
 
 bool checkFurnitureCollision(const glm::vec3& pos)
 {
     const float playerRadius = 0.35f;
+    const float playerHeight = 3.5f;
+    //in ce interval se afla tot playerul cu inaltimea sa
+    float playerMinY = pos.y - playerHeight;
+    float playerMaxY = pos.y + 0.2f;
 
     for (const auto& obj : obstacles)//limitele obiectului taken into account cu radiusul playerului
         if (pos.x > obj.minX - playerRadius && pos.x < obj.maxX + playerRadius &&
-            pos.z > obj.minZ - playerRadius && pos.z < obj.maxZ + playerRadius)
+            pos.z > obj.minZ - playerRadius && pos.z < obj.maxZ + playerRadius &&
+            playerMaxY > obj.minY && playerMinY < obj.maxY)
             return true; //adica suntem in interiorul obiectului
+    
 
     return false;
 }
@@ -156,6 +165,12 @@ namespace gps {
         //corectam targhetul ca mai sus
         cameraTarget += cameraPosition - positionAfterWalls;
 
+    }
+
+    void Camera::moveVertical(float distance)
+    {
+        cameraPosition.y += distance;
+        cameraTarget.y += distance;
     }
 
     //update the camera internal parameters following a camera rotate event

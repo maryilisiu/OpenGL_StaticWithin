@@ -48,7 +48,16 @@ gps::Camera myCamera(
     glm::vec3(0.0f, 1.0f, 0.0f)
 );
 
+
 GLfloat cameraSpeed = 0.1f;
+
+float jumpHeight = 0.0f;
+float jumpVelocity = 0.0f;
+const float gravity = 14.0f;
+const float jumpSpeed = 7.0f;
+bool jumping = false;
+bool spaceWasPressed = false;
+
 bool firstMouse = true;
 double lastX = 512.0;
 double lastY = 384.0;
@@ -176,22 +185,57 @@ void processMovement() {
         // compute normal matrix for teapot
         normalMatrix = glm::mat3(glm::inverseTranspose(view*model));
 	}
+    //if (pressedKeys[GLFW_KEY_Q]) {
+    //    angle -= 1.0f;
+    //    // update model matrix for teapot
+    //    model = glm::rotate(glm::mat4(1.0f), glm::radians(angle), glm::vec3(0, 1, 0));
+    //    // update normal matrix for teapot
+    //    normalMatrix = glm::mat3(glm::inverseTranspose(view*model));
+    //}
 
-    if (pressedKeys[GLFW_KEY_Q]) {
-        angle -= 1.0f;
-        // update model matrix for teapot
-        model = glm::rotate(glm::mat4(1.0f), glm::radians(angle), glm::vec3(0, 1, 0));
-        // update normal matrix for teapot
-        normalMatrix = glm::mat3(glm::inverseTranspose(view*model));
+    //if (pressedKeys[GLFW_KEY_E]) {
+    //    angle += 1.0f;
+    //    // update model matrix for teapot
+    //    model = glm::rotate(glm::mat4(1.0f), glm::radians(angle), glm::vec3(0, 1, 0));
+    //    // update normal matrix for teapot
+    //    normalMatrix = glm::mat3(glm::inverseTranspose(view*model));
+    //}
+}
+
+void updateJump(float deltaTime) {
+    bool spacePressed = pressedKeys[GLFW_KEY_SPACE];
+
+    if (spacePressed && !spaceWasPressed && !jumping) {
+        jumping = true;
+        jumpVelocity = jumpSpeed;
     }
 
-    if (pressedKeys[GLFW_KEY_E]) {
-        angle += 1.0f;
-        // update model matrix for teapot
-        model = glm::rotate(glm::mat4(1.0f), glm::radians(angle), glm::vec3(0, 1, 0));
-        // update normal matrix for teapot
-        normalMatrix = glm::mat3(glm::inverseTranspose(view*model));
+    spaceWasPressed = spacePressed;
+
+    if (jumping) {
+        jumpVelocity -= gravity * deltaTime;
+
+        float movement = jumpVelocity * deltaTime;
+
+        if (jumpHeight + movement <= 0.0f) {
+            movement = -jumpHeight;
+            jumpHeight = 0.0f;
+            jumpVelocity = 0.0f;
+            jumping = false;
+        }
+        else {
+            jumpHeight += movement;
+        }
+
+        myCamera.moveVertical(movement);
     }
+
+    view = myCamera.getViewMatrix();
+
+    myBasicShader.useShaderProgram();
+    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+
+    normalMatrix = glm::mat3(glm::inverseTranspose(view * model));
 }
 
 void initOpenGLWindow() {
@@ -310,9 +354,18 @@ int main(int argc, const char * argv[]) {
     setWindowCallbacks();
 
 	glCheckError();
-	// application loop
+	
+    double lastFrameTime = glfwGetTime();
+    // application loop
 	while (!glfwWindowShouldClose(myWindow.getWindow())) {
         processMovement();
+
+        double currentTime = glfwGetTime();
+        float deltaTime = static_cast<float>(currentTime - lastFrameTime);
+        lastFrameTime = currentTime;
+
+        updateJump(deltaTime);
+
 	    renderScene();
 
 		glfwPollEvents();
