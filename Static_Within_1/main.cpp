@@ -65,7 +65,7 @@ float mouseSensitivity = 0.1f;
 
 //modes of viewing the scene
 bool wireframeMode = false;
-bool flatShading = true;
+bool flatShading = false;
 
 GLboolean pressedKeys[1024];
 
@@ -191,12 +191,12 @@ void processMovement() {
 	}
 
 
-    // Solid + Flat Shading (Polygonal)
-    //controleaza cum sunt desenate triunghiurile
-    //normala constranta pe fiecare suprafata
+    // Solid + Smooth Shading
+    //controleaza cum pica lumina pe triunghiuri
+    //nurmale interpolate
     if (pressedKeys[GLFW_KEY_1]) {
+        flatShading = false;
         wireframeMode = false;
-        flatShading = true;
     }
 
     // Wireframe Mode
@@ -204,13 +204,15 @@ void processMovement() {
         wireframeMode = true;
     }
 
-    // Solid + Smooth Shading
-    //controleaza cum pica lumina pe triunghiuri
-    //nurmale interpolate
+
+    // Solid + Flat Shading (Polygonal)
+    //controleaza cum sunt desenate triunghiurile
+    //normala constranta pe fiecare suprafata
     if (pressedKeys[GLFW_KEY_3]) {
-        flatShading = false;
         wireframeMode = false;
+        flatShading = true;
     }
+    
 }
 
 void updateJump(float deltaTime) {
