@@ -16,6 +16,7 @@ uniform vec3 lightColor;
 // textures
 uniform sampler2D diffuseTexture;
 uniform sampler2D specularTexture;
+uniform bool flatShading;
 
 //components
 vec3 ambient;
@@ -29,6 +30,22 @@ void computeDirLight()
     //compute eye space coordinates
     vec4 fPosEye = view * model * vec4(fPosition, 1.0f);
     vec3 normalEye = normalize(normalMatrix * fNormal);
+
+    if(flatShading)
+    {
+      vec3 dx = dFdx(fPosEye.xyz);//calc var poz frag pe orizontala
+      vec3 dy = dFdy(fPosEye.xyz);//calc var poz pe verticala
+
+      vec3 flatNormal = normalize(cross(dx, dy));//calc o normala perpendiculara pe suprafata triunghiului
+
+      if (dot(flatNormal, normalEye) < 0.0f)//verifica daca a doua normala e in acelasi sens ca prima
+      {
+          flatNormal = -flatNormal;
+      }
+
+      normalEye = flatNormal;
+    }
+
 
     //normalize light direction
     vec3 lightDirN = vec3(normalize(view * vec4(lightDir, 0.0f)));

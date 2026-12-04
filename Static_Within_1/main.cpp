@@ -63,7 +63,9 @@ double lastX = 512.0;
 double lastY = 384.0;
 float mouseSensitivity = 0.1f;
 
-bool wireframeMode = true;
+//modes of viewing the scene
+bool wireframeMode = false;
+bool flatShading = true;
 
 GLboolean pressedKeys[1024];
 
@@ -189,14 +191,25 @@ void processMovement() {
 	}
 
 
-    //transforms in solid mode
+    // Solid + Flat Shading (Polygonal)
+    //controleaza cum sunt desenate triunghiurile
+    //normala constranta pe fiecare suprafata
     if (pressedKeys[GLFW_KEY_1]) {
         wireframeMode = false;
+        flatShading = true;
     }
 
-    //transforms in wireframe mode
+    // Wireframe Mode
     if (pressedKeys[GLFW_KEY_2]) {
         wireframeMode = true;
+    }
+
+    // Solid + Smooth Shading
+    //controleaza cum pica lumina pe triunghiuri
+    //nurmale interpolate
+    if (pressedKeys[GLFW_KEY_3]) {
+        flatShading = false;
+        wireframeMode = false;
     }
 }
 
@@ -314,6 +327,8 @@ void renderRoom(gps::Shader shader) {
     //send teapot model matrix data to shader
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
+    normalMatrix = glm::mat3(glm::inverseTranspose(view * model));
+
     //send teapot normal matrix data to shader
     glUniformMatrix3fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
 
@@ -325,9 +340,17 @@ void renderScene() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	if(wireframeMode)
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    else
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    else
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        
+
+    myBasicShader.useShaderProgram();
+    GLint flatShadingLoc = glGetUniformLocation(
+        myBasicShader.shaderProgram, "flatShading"
+    );
+
+    glUniform1i(flatShadingLoc, flatShading ? 1 : 0);//if flatShading ==true then glUniform1i(flatShadingLoc, 1); else glUniform1i(flatShadingLoc, 0);
 
     renderRoom(myBasicShader);
 
