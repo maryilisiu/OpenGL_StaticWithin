@@ -71,6 +71,7 @@ GLboolean pressedKeys[1024];
 
 // models
 gps::Model3D room;
+gps::Model3D tv_body;
 GLfloat angle;
 
 // shaders
@@ -276,6 +277,7 @@ void initOpenGLState() {
 
 void initModels() {
     room.LoadModel("models/room/room.obj");
+    tv_body.LoadModel("models/tv/tv_body.obj");
 }
 
 void initShaders() {
@@ -334,8 +336,23 @@ void renderRoom(gps::Shader shader) {
     //send teapot normal matrix data to shader
     glUniformMatrix3fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
 
-    // draw teapot
     room.Draw(shader);
+   
+}
+
+void renderTV(gps::Shader shader) {
+    // select active shader program
+    shader.useShaderProgram();
+
+    //send teapot model matrix data to shader
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+
+    normalMatrix = glm::mat3(glm::inverseTranspose(view * model));
+
+    //send teapot normal matrix data to shader
+    glUniformMatrix3fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
+
+    tv_body.Draw(shader);
 }
 
 void renderScene() {
@@ -355,6 +372,7 @@ void renderScene() {
     glUniform1i(flatShadingLoc, flatShading ? 1 : 0);//if flatShading ==true then glUniform1i(flatShadingLoc, 1); else glUniform1i(flatShadingLoc, 0);
 
     renderRoom(myBasicShader);
+    renderTV(myBasicShader);
 
 }
 
