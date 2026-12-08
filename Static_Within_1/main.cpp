@@ -72,6 +72,7 @@ GLboolean pressedKeys[1024];
 // models
 gps::Model3D room;
 gps::Model3D tv_body;
+gps::Model3D tv_screen;
 GLfloat angle;
 
 // shaders
@@ -278,6 +279,7 @@ void initOpenGLState() {
 void initModels() {
     room.LoadModel("models/room/room.obj");
     tv_body.LoadModel("models/tv/tv_body.obj");
+    tv_body.LoadModel("models/tv/tv_screen.obj");
 }
 
 void initShaders() {
@@ -353,6 +355,7 @@ void renderTV(gps::Shader shader) {
     glUniformMatrix3fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
 
     tv_body.Draw(shader);
+    tv_screen.Draw(shader);
 }
 
 void renderScene() {
