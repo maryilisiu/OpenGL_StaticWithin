@@ -73,6 +73,8 @@ GLboolean pressedKeys[1024];
 gps::Model3D room;
 gps::Model3D tv_body;
 gps::Model3D tv_screen;
+gps::Model3D door;
+gps::Model3D door_frame;
 GLfloat angle;
 
 // shaders
@@ -279,7 +281,9 @@ void initOpenGLState() {
 void initModels() {
     room.LoadModel("models/room/room.obj");
     tv_body.LoadModel("models/tv/tv_body.obj");
-    tv_body.LoadModel("models/tv/tv_screen.obj");
+    tv_screen.LoadModel("models/tv/tv_screen.obj");
+    door.LoadModel("models/door/door.obj");
+    door_frame.LoadModel("models/door/door_frame.obj");
 }
 
 void initShaders() {
@@ -358,6 +362,16 @@ void renderTV(gps::Shader shader) {
     tv_screen.Draw(shader);
 }
 
+void renderDoor(gps::Shader shader)
+{
+    shader.useShaderProgram();
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+    normalMatrix = glm::mat3(glm::inverseTranspose(view * model));
+    glUniformMatrix3fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
+    door_frame.Draw(shader);
+    door.Draw(shader);
+}
+
 void renderScene() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -376,6 +390,7 @@ void renderScene() {
 
     renderRoom(myBasicShader);
     renderTV(myBasicShader);
+    renderDoor(myBasicShader);
 
 }
 
