@@ -118,8 +118,34 @@ namespace gps {
         //oldPosition = pozitia camerei inainte de a face corectia si a limita 
         // cameraPosition in room space
         //glm::clamp limiteaza cameraPosition.x/cameraPosition.z intre limitele date ca arg1 si 2 fct clamp
-        cameraPosition.x = glm::clamp(cameraPosition.x, minX, maxX);
-        cameraPosition.z = glm::clamp(cameraPosition.z, minZ, maxZ);
+        float doorMinZ = -15.016644f;
+        float doorMaxZ = -11.305038f;
+
+        bool insideDoor =
+            cameraPosition.z > doorMinZ + playerRadius &&
+            cameraPosition.z < doorMaxZ - playerRadius;
+
+        float wallX = 7.891555f;
+        float insideLimit = wallX - playerRadius;
+        float outsideLimit = wallX + playerRadius;
+
+        if (previousPosition.x <= insideLimit) {
+            if (!insideDoor && cameraPosition.x > insideLimit) {
+                cameraPosition.x = insideLimit;
+            }
+        }
+        else if (previousPosition.x >= outsideLimit) {
+            if (!insideDoor && cameraPosition.x < outsideLimit) {
+                cameraPosition.x = outsideLimit;
+            }
+        }
+
+        bool outsideRoom = cameraPosition.x > wallX;
+
+        if (!outsideRoom) {
+            cameraPosition.x = glm::max(cameraPosition.x, minX);
+            cameraPosition.z = glm::clamp(cameraPosition.z, minZ, maxZ);
+        }
 
         //daca avem o coliziune, prin fct clamp, limitam pozitia camerei in interiorul
         //room ului
